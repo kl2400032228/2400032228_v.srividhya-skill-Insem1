@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Event Calendar</title>
+  <style>
+    body { font-family: Arial; text-align: center; background: #f9f9f9; }
+    .calendar-container { max-width: 500px; margin: 50px auto; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 20px; }
+    .calendar-day { padding: 15px; background: #f0f0f0; border-radius: 8px; cursor: pointer; }
+    .calendar-day:hover { background: #d0ebff; }
+    .selected { background: #0078ff; color: white; font-weight: bold; }
+    .event-details { margin-top: 20px; text-align: left; }
+    .event-card { background: #e0f7fa; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="calendar-container">
+  <h2 id="monthYear"></h2>
+  <div class="calendar-grid" id="calendar"></div>
+  <div class="event-details" id="eventDetails">
+    <p>Click a date to see events</p>
+  </div>
+</div>
+
+<script>
+  const events = [
+    { date: "2025-10-16", title: "React Lab", description: "Frontend lab preparation" },
+    { date: "2025-10-18", title: "Team Meeting", description: "Discuss project progress" },
+    { date: "2025-10-20", title: "Workshop", description: "Attend React workshop" },
+  ];
+
+  const calendarEl = document.getElementById("calendar");
+  const monthYearEl = document.getElementById("monthYear");
+  const eventDetailsEl = document.getElementById("eventDetails");
+
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  const currentMonth = today.getMonth();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+  monthYearEl.textContent = `${today.toLocaleString('default', { month: 'long' })} ${currentYear}`;
+
+  // Generate calendar days
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dayEl = document.createElement("div");
+    dayEl.textContent = day;
+    dayEl.classList.add("calendar-day");
+
+    dayEl.addEventListener("click", () => {
+      document.querySelectorAll(".calendar-day").forEach(d => d.classList.remove("selected"));
+      dayEl.classList.add("selected");
+
+      const formattedDate = `${currentYear}-${String(currentMonth + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      displayEvents(formattedDate);
+    });
+
+    calendarEl.appendChild(dayEl);
+  }
+
+  function displayEvents(date) {
+    const selectedEvents = events.filter(e => e.date === date);
+    eventDetailsEl.innerHTML = "";
+
+    if (selectedEvents.length > 0) {
+      selectedEvents.forEach(e => {
+        const card = document.createElement("div");
+        card.classList.add("event-card");
+        card.innerHTML = `<h3>${e.title}</h3><p>${e.description}</p>`;
+        eventDetailsEl.appendChild(card);
+      });
+    } else {
+      eventDetailsEl.innerHTML = `<p>No events for ${date}</p>`;
+    }
+  }
+</script>
+
+</body>
+</html>
